@@ -10,6 +10,7 @@ final class TrackTagSelectorTest extends TestCase
 {
     private const array TAGS = [
         MusicClassifierTag::TYPE_GENRE => [ 'limit' => 3, 'min_score' => 0.1 ],
+        MusicClassifierTag::TYPE_MIREX => [ 'limit' => 3, 'min_score' => 0.1 ],
         MusicClassifierTag::TYPE_MOOD => [ 'limit' => 3, 'min_score' => 0.1 ],
         MusicClassifierTag::TYPE_INSTRUMENT => [ 'limit' => 3, 'min_score' => 0.1 ],
         MusicClassifierTag::TYPE_TAG => [ 'limit' => 3, 'min_score' => 0.1 ],
@@ -38,6 +39,21 @@ final class TrackTagSelectorTest extends TestCase
         $tagGroups = $this->select($this->contactResponse());
 
         self::assertEquals(new MusicClassifierTag('Speed Garage', 'genre', 0.3281), $tagGroups['genre'][0]);
+    }
+
+    /** Nazwą klastra MIREX jest jego numer, a opisem etykieta z API */
+    public function testMirexClusterIsNamedByNumber(): void
+    {
+        $label = 'Passionate, Rousing, Confident, Boisterous, Rowdy';
+
+        $tagGroups = $this->select($this->response(
+            genres: [ self::tag('techno', 'Techno', 0.4) ],
+            mood: [ self::tag('happy', 'Happy', 0.9) ],
+            mirex: [ self::tag('cluster1', $label, 0.2813) ],
+        ));
+
+        self::assertSame([ 'genre', 'mirex', 'mood' ], array_keys($tagGroups));
+        self::assertEquals([ new MusicClassifierTag('Cluster 1', 'mirex', 0.2813, $label) ], $tagGroups['mirex']);
     }
 
     /** Każdy typ daje najwyżej tyle tagów, ile wynosi jego limit */
@@ -187,6 +203,7 @@ final class TrackTagSelectorTest extends TestCase
         array $mood = [],
         array $instruments = [],
         array $tags = [],
+        array $mirex = [],
         array $errors = [],
     ): array {
         $response = [
@@ -194,6 +211,7 @@ final class TrackTagSelectorTest extends TestCase
             'bpm' => [ 'value' => 136.0, 'confidence' => 2.7273 ],
             'key' => [ 'value' => 'F# minor', 'confidence' => 0.6188 ],
             'genre' => $genres,
+            'mirex' => $mirex,
             'mood' => $mood,
             'instrument' => $instruments,
             'tags' => $tags,

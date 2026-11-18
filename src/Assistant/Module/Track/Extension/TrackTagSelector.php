@@ -58,7 +58,7 @@ final readonly class TrackTagSelector
                     continue;
                 }
 
-                $tags[$rawTag['id']] = new MusicClassifierTag($rawTag['label'], $type, $rawTag['score']);
+                $tags[$rawTag['id']] = $this->createTag($rawTag, $type);
             }
 
             $tags = $tags
@@ -78,5 +78,16 @@ final readonly class TrackTagSelector
         }
 
         return $tagGroups;
+    }
+
+    private function createTag(array $rawTag, string $type): MusicClassifierTag
+    {
+        if ($type === MusicClassifierTag::TYPE_MIREX) {
+            $name = str_replace('cluster', 'Cluster ', $rawTag['id']);
+
+            return new MusicClassifierTag($name, $type, $rawTag['score'], $rawTag['label']);
+        }
+
+        return new MusicClassifierTag($rawTag['label'], $type, $rawTag['score']);
     }
 }

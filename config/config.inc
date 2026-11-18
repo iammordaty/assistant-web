@@ -175,7 +175,9 @@ return static function (string $baseDir): array {
 
         TrackTagSelector::class => [
             'tags' => [
+                // TODO: Po przeskanowaniu kolekcji dostosować limity i score na podstawie wyników analizy
                 MusicClassifierTag::TYPE_GENRE => [ 'limit' => 3, 'min_score' => 0.1 ],
+                MusicClassifierTag::TYPE_MIREX => [ 'limit' => 2, 'min_score' => 0.2 ],
                 MusicClassifierTag::TYPE_MOOD => [ 'limit' => 10, 'min_score' => 0.1 ],
                 MusicClassifierTag::TYPE_INSTRUMENT => [ 'limit' => 5, 'min_score' => 0.1 ],
                 MusicClassifierTag::TYPE_TAG => [ 'limit' => 10, 'min_score' => 0.1 ],

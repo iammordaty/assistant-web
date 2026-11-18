@@ -5,6 +5,7 @@ namespace Assistant\Module\Common\Extension\MusicClassifier;
 final readonly class MusicClassifierTag
 {
     public const string TYPE_GENRE = 'genre';
+    public const string TYPE_MIREX = 'mirex';
     public const string TYPE_MOOD = 'mood';
     public const string TYPE_INSTRUMENT = 'instrument';
     public const string TYPE_TAG = 'tags';
@@ -13,6 +14,7 @@ final readonly class MusicClassifierTag
         private string $name,
         private string $type,
         private float $score,
+        private ?string $description = null,
     ) {
     }
 
@@ -21,7 +23,7 @@ final readonly class MusicClassifierTag
         return $this->name;
     }
 
-    /** genre, mood, instrument albo tags */
+    /** genre, mirex, mood, instrument albo tags */
     public function getType(): string
     {
         return $this->type;
@@ -31,5 +33,10 @@ final readonly class MusicClassifierTag
     public function getScore(): float
     {
         return $this->score;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
     }
 }
