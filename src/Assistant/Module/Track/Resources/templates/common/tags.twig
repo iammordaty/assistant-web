@@ -10,7 +10,7 @@
                         class="ast-tag"
                         style="--ast-tag-score: {{ tag.score }}"
                         data-bs-toggle="tooltip"
-                        title="{{ tag.name }} [{{ tag.score|number_format(2, ',') }}]"
+                        title="{{ tag.name }} [{{ tag.score|number_format(2) }}]"
                     >{{ tag.name }}</span>
                 {% endfor %}
             </div>

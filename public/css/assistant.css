@@ -619,20 +619,18 @@ table .ast-track-name span {
     color: color-mix(in srgb, var(--ast-avatar-color) 85%, #fff);
 }
 
-/* AI: nagłówek utworu: powiększony awatar (ten sam wzorzec co TrackAvatar w Miksach) oraz dane utworu
-   rozdzielone kropkami, jak w widoku miksu. Awatar jest przyciskiem odtwarzania: najechanie zamienia inicjały
-   na ikonę odtwarzania lub pauzy, a po zjechaniu kursorem wracają inicjały, także podczas odtwarzania.
-   Na urządzeniach bez najechania podczas odtwarzania awatar pokazuje pauzę, a ikona odtwarzania pojawia się
-   na chwilę po załadowaniu fali, aby było widać, że awatar jest przyciskiem. */
 .ast-track-avatar {
     border: 0;
     font-family: inherit;
     font-size: 1.375rem;
-    height: 4.5rem;
+    /*font-size: 1.375rem;*/
+    /*height: 4.5rem;*/
+    height: 4rem;
     overflow: hidden;
     padding: 0;
     position: relative;
-    width: 4.5rem;
+    /*width: 4.5rem;*/
+    width: 4rem;
 }
 
 .ast-track-avatar:not(:disabled) {
@@ -728,11 +726,6 @@ table .ast-track-name span {
     }
 }
 
-.ast-track-header-meta {
-    font-size: .875rem;
-    margin: .5rem 0 0;
-}
-
 /* AI: na telefonie linia danych zawija się na kilka wierszy, a kropka na początku wiersza wygląda jak błąd,
    więc pozycje oddziela sam odstęp */
 @media only screen and (max-width: 575.98px) {
@@ -752,15 +745,17 @@ table .ast-track-name span {
 .ast-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: .5rem 1.5rem;
+    gap: .75rem;
 }
 
+/* AI: tagi zawijają się pojedynczo, a nie całymi grupami, więc wykorzystują pełną szerokość wiersza; grupy oddziela margines ostatniego tagu */
 .ast-tag-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
+    display: contents;
 }
 
+.ast-tag-group:not(:last-child) > .ast-tag:last-child {
+    margin-right: .75rem;
+}
 .ast-tag {
     --ast-tag-alpha: calc(.04 + var(--ast-tag-score) * .36);
 
@@ -799,4 +794,8 @@ table .ast-track-name span {
 .ast-tag:hover {
     border-color: var(--tblr-primary);
     color: var(--tblr-primary);
+}
+
+.ast-tooltip-wide {
+    --tblr-tooltip-max-width: 500px;
 }

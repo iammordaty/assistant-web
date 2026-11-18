@@ -1,7 +1,7 @@
 {# Dane utworu rozdzielone kropkami, tak jak w widoku miksu (TrackEntry.jsx) #}
 {# @var indexedMonth string|null miesiąc dodania do kolekcji, np. "lipiec 2026" #}
 
-<ol class="breadcrumb ast-breadcrumb-dotted ast-track-header-meta">
+<ol class="breadcrumb ast-breadcrumb-dotted ast-track-header-meta mt-2">
     {% if track.genre %}
         <li class="breadcrumb-item">
             <a class="text-reset" href="{{ url_for('search.advanced.index', query_params = { genre: track.genre }) }}">
@@ -55,7 +55,14 @@
 
     {% if indexedMonth %}
         <li class="breadcrumb-item">
-            <a class="text-reset" href="{{ url_for('search.advanced.index', query_params = { indexed_date: track.indexedDate|date('m.Y') }) }}">
+            <a
+                title="{{ track.pathname }}"
+                data-bs-toggle="tooltip"
+                data-bs-placement="bottom"
+                data-bs-custom-class="ast-tooltip-wide"
+                class="text-reset"
+                href="{{ url_for('search.advanced.index', query_params = { indexed_date: track.indexedDate|date('m.Y') }) }}"
+            >
                 {{ indexedMonth|capitalize }}
             </a>
         </li>
