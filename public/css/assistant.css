@@ -797,9 +797,9 @@ table .ast-track-name span {
 }
 
 .ast-tooltip-md {
-    --tblr-tooltip-max-width: 250px;
+    --tblr-tooltip-max-width: 16rem;
 }
 
-.ast-tooltip-wide {
-    --tblr-tooltip-max-width: 500px;
+.ast-tooltip-lg {
+    --tblr-tooltip-max-width: 32rem;
 }
