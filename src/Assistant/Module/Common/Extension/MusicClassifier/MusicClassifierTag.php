@@ -5,11 +5,14 @@ namespace Assistant\Module\Common\Extension\MusicClassifier;
 final readonly class MusicClassifierTag
 {
     public const string TYPE_GENRE = 'genre';
+    public const string TYPE_MOOD = 'mood';
+    public const string TYPE_INSTRUMENT = 'instrument';
+    public const string TYPE_TAG = 'tags';
 
     public function __construct(
         private string $name,
         private string $type,
-        private float $confidence,
+        private float $score,
     ) {
     }
 
@@ -18,14 +21,15 @@ final readonly class MusicClassifierTag
         return $this->name;
     }
 
-    /** genre, mood, instrument albo tag */
+    /** genre, mood, instrument albo tags */
     public function getType(): string
     {
         return $this->type;
     }
 
-    public function getConfidence(): float
+    /** Siła dopasowania tagu do utworu (0–1), porównywalna tylko w obrębie jednego typu */
+    public function getScore(): float
     {
-        return $this->confidence;
+        return $this->score;
     }
 }

@@ -752,11 +752,17 @@ table .ast-track-name span {
 .ast-tags {
     display: flex;
     flex-wrap: wrap;
+    gap: .5rem 1.5rem;
+}
+
+.ast-tag-group {
+    display: flex;
+    flex-wrap: wrap;
     gap: .5rem;
 }
 
 .ast-tag {
-    --ast-tag-alpha: calc(.04 + var(--ast-tag-confidence) * .36);
+    --ast-tag-alpha: calc(.04 + var(--ast-tag-score) * .36);
 
     align-items: center;
     background:
@@ -778,13 +784,13 @@ table .ast-track-name span {
     white-space: nowrap;
 }
 
-/* wariant W3a: gradient od lewej, sięga dalej przy pewniejszym tagu; aby go użyć, zastąp nim regułę background powyżej
+/* wariant W3a: gradient od lewej, sięga dalej przy lepiej dopasowanym tagu; aby go użyć, zastąp nim regułę background powyżej
 .ast-tag {
     background:
         linear-gradient(
             90deg,
             rgba(var(--tblr-primary-rgb), .16),
-            rgba(var(--tblr-primary-rgb), 0) calc(25% + var(--ast-tag-confidence) * 170%)
+            rgba(var(--tblr-primary-rgb), 0) calc(25% + var(--ast-tag-score) * 170%)
         ),
         var(--tblr-bg-forms);
 }

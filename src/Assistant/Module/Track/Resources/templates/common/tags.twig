@@ -1,13 +1,24 @@
-{# @var tags \Assistant\Module\Common\Extension\MusicClassifier\MusicClassifierTag[] tagi według malejącej pewności #}
+{# @var tagGroups array<string, \Assistant\Module\Common\Extension\MusicClassifier\MusicClassifierTag[]|null> tagi pogrupowane według typu, w grupie według malejącego dopasowania; null oznacza typ, którego analiza się nie powiodła #}
+{% set typeNames = { genre: 'gatunku', mood: 'nastroju', instrument: 'instrumentów', tags: 'tagów' } %}
+{% set failedTypes = tagGroups|filter(tags => tags is null)|keys %}
 <div class="col-12">
     <div class="ast-tags">
-        {% for tag in tags %}
-            <span
-                class="ast-tag"
-                style="--ast-tag-confidence: {{ tag.confidence }}"
-                data-bs-toggle="tooltip"
-                title="{{ tag.type }}; pewność {{ tag.confidence|number_format(2, ',') }}"
-            >{{ tag.name }}</span>
+        {% for tags in tagGroups|filter(tags => tags is not null) %}
+            <div class="ast-tag-group">
+                {% for tag in tags %}
+                    <span
+                        class="ast-tag"
+                        style="--ast-tag-score: {{ tag.score }}"
+                        data-bs-toggle="tooltip"
+                        title="{{ tag.name }} [{{ tag.score|number_format(2, ',') }}]"
+                    >{{ tag.name }}</span>
+                {% endfor %}
+            </div>
         {% endfor %}
+        {% if failedTypes %}
+            <span class="align-self-center small text-warning">
+                Nie udało się ustalić {{ failedTypes|map(type => typeNames[type] ?? type)|join(', ') }}
+            </span>
+        {% endif %}
     </div>
 </div>

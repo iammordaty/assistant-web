@@ -7,24 +7,18 @@ use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
 use GuzzleHttp\Exception\GuzzleException;
 use JsonException;
+use Monolog\Logger;
 use SplFileInfo;
 
 final readonly class MusicClassifierService
 {
-    public function __construct(private ClientInterface $client)
+    private function __construct(private ClientInterface $client, private Logger $logger)
     {
     }
 
-    public static function create(Config $config): self
+    public static function create(Config $config, Logger $logger): self
     {
-        $musicClassifierConfig = $config->get(self::class);
-
-        $client = new Client([
-            'base_uri' => $musicClassifierConfig['api_url'],
-            'timeout' => 2,
-        ]);
-
-        return new self($client);
+        return new self(new Client($config->get(self::class)), $logger);
     }
 
     public function analyze(SplFileInfo $track): MusicClassifierResult
@@ -40,6 +34,13 @@ final readonly class MusicClassifierService
         }
 
         $result = MusicClassifierResult::fromResponse($rawResult);
+
+        if ($result->getErrors()) {
+            $this->logger->warning('Music classifier returned a partial result', [
+                'pathname' => $track->getPathname(),
+                'errors' => $result->getErrors(),
+            ]);
+        }
 
         return $result;
     }

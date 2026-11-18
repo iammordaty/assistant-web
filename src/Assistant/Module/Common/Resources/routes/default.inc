@@ -1,6 +1,7 @@
 <?php
 
 use Assistant\Module\Common\Controller\LogController;
+use Assistant\Module\Common\Controller\MusicClassifierController;
 use Assistant\Module\Common\Controller\TaskController;
 use Slim\App as App;
 use Slim\Routing\RouteCollectorProxy;
@@ -41,5 +42,9 @@ return static function (App $app): void {
         $group
             ->get('/log/refresh', [ LogController::class, 'refresh' ])
             ->setName('common.log.refresh');
+
+        $group
+            ->get('/music-classifier/{pathname:.*}', [ MusicClassifierController::class, 'get' ])
+            ->setName('common.music-classifier.get');
     });
 };

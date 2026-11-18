@@ -2,10 +2,12 @@
 
 use Assistant\Module\Common\Extension\BeatportApiClient;
 use Assistant\Module\Common\Extension\MusicClassifier\MusicClassifierService;
+use Assistant\Module\Common\Extension\MusicClassifier\MusicClassifierTag;
 use Assistant\Module\Common\Extension\TrackSearch\BeatportSearchTracks;
 use Assistant\Module\Common\Extension\TrackSearch\GoogleBeatportSearchTracks;
 use Assistant\Module\Common\Extension\TrackSearch\GoogleSearchApiClient;
 use Assistant\Module\Track\Extension\BeatportTrackMetadataSuggestionsService;
+use Assistant\Module\Track\Extension\TrackTagSelector;
 use Assistant\Module\Track\Extension\Similarity\RelatedTracksMode;
 use Assistant\Module\Track\Extension\Similarity\Similarity;
 use Assistant\Module\Track\Extension\Similarity\Provider\Bpm;
@@ -167,7 +169,18 @@ return static function (string $baseDir): array {
         ],
 
         MusicClassifierService::class => [
-            'api_url' => 'http://music-classifier/',
+            'base_uri' => 'http://music-classifier/',
+            'timeout' => 2,
+        ],
+
+        TrackTagSelector::class => [
+            'tags' => [
+                MusicClassifierTag::TYPE_GENRE => [ 'limit' => 3, 'min_score' => 0.1 ],
+                MusicClassifierTag::TYPE_MOOD => [ 'limit' => 10, 'min_score' => 0.1 ],
+                MusicClassifierTag::TYPE_INSTRUMENT => [ 'limit' => 5, 'min_score' => 0.1 ],
+                MusicClassifierTag::TYPE_TAG => [ 'limit' => 10, 'min_score' => 0.1 ],
+            ],
+            'skipped_tags' => [ 'bass', 'dance', 'electronic', 'house', 'synthesizer' ],
         ],
 
         BeatportApiClient::class => [

@@ -2,11 +2,13 @@
 
 namespace Assistant\Module\Common\Extension\MusicClassifier;
 
-use GuzzleHttp\Client;
+use Assistant\Module\Common\Extension\Config;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
 use PHPUnit\Framework\TestCase;
 use SplFileInfo;
 
@@ -15,18 +17,22 @@ final class MusicClassifierServiceTest extends TestCase
     private const string TRACK_PATHNAME = '/collection/Singles/2026/01. styczeń/Artist/Release/Artist - 01 - Title.mp3';
 
     private MockHandler $mockHandler;
+    private TestHandler $logHandler;
     private MusicClassifierService $service;
 
     protected function setUp(): void
     {
         $this->mockHandler = new MockHandler();
+        $this->logHandler = new TestHandler();
 
-        $client = new Client([
-            'base_uri' => 'http://music-classifier/',
-            'handler' => HandlerStack::create($this->mockHandler),
+        $config = new Config([
+            MusicClassifierService::class => [
+                'base_uri' => 'http://music-classifier/',
+                'handler' => HandlerStack::create($this->mockHandler),
+            ],
         ]);
 
-        $this->service = new MusicClassifierService($client);
+        $this->service = MusicClassifierService::create($config, new Logger('test', [ $this->logHandler ]));
     }
 
     public function testAnalyzeMapsApiResponse(): void
@@ -35,8 +41,8 @@ final class MusicClassifierServiceTest extends TestCase
             'audio_md5' => '0ea476e3977df9c064003ab22927828e',
             'bpm' => [ 'value' => 135.97, 'confidence' => 2.7273 ],
             'key' => [ 'value' => 'F# minor', 'confidence' => 0.6188 ],
-            'genre' => [],
-            'tags' => [],
+            'genre' => [ ],
+            'tags' => [ ],
         ])));
 
         $result = $this->service->analyze(new SplFileInfo(self::TRACK_PATHNAME));
@@ -56,31 +62,34 @@ final class MusicClassifierServiceTest extends TestCase
                 'audio_md5' => 'md5',
                 'bpm' => [ 'value' => 128.0, 'confidence' => 3.0 ],
                 'key' => [ 'value' => 'C minor', 'confidence' => 0.8 ],
-                'genre' => [],
-                'tags' => [],
+                'genre' => [ ],
+                'tags' => [ ],
             ]));
         });
 
         $this->service->analyze(new SplFileInfo(self::TRACK_PATHNAME));
     }
 
-    public function testAnalyzerErrorRejectsWholeResult(): void
+    /** Awaria jednego analizatora nie odrzuca wyników pozostałych, ale jest logowana */
+    public function testAnalyzerErrorKeepsOtherResults(): void
     {
         $this->mockHandler->append(new Response(200, body: json_encode([
             'audio_md5' => 'md5',
             'bpm' => [ 'value' => 128.0, 'confidence' => 3.0 ],
             'key' => null,
-            'genre' => [],
-            'tags' => [],
+            'genre' => [ ],
+            'tags' => [ ],
             'errors' => [
                 [ 'analyzer' => 'key', 'message' => 'Essentia exception' ],
             ],
         ])));
 
-        $this->expectException(MusicClassifierException::class);
-        $this->expectExceptionMessage('Music classifier failed: key');
+        $result = $this->service->analyze(new SplFileInfo(self::TRACK_PATHNAME));
 
-        $this->service->analyze(new SplFileInfo(self::TRACK_PATHNAME));
+        self::assertSame(128.0, $result->getBpm());
+        self::assertNull($result->getMusicalKey());
+        self::assertSame([ 'key' => 'Essentia exception' ], $result->getErrors());
+        self::assertTrue($this->logHandler->hasWarningThatContains('partial result'));
     }
 
     public function testApiErrorIsReportedAsMusicClassifierException(): void

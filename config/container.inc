@@ -37,6 +37,7 @@ use Assistant\Module\Track\Extension\Similarity\SimilarityBuilder;
 use Assistant\Module\Track\Extension\TrackFilenameSuggestion;
 use Assistant\Module\Track\Extension\TrackLocationArbiter;
 use Assistant\Module\Track\Extension\TrackService;
+use Assistant\Module\Track\Extension\TrackTagSelector;
 use Assistant\Module\Track\Repository\TrackRepository;
 use Assistant\Module\Track\Repository\TrackStatsRepository;
 use gfaugere\Monolog\Formatter\ColoredLineFormatter;
@@ -207,9 +208,18 @@ return static fn (string $baseDir, array $config): array => [
     BeatportTrackMetadataSuggestionsService::class => autowire(),
 
     MusicClassifierService::class => function (Container $container): MusicClassifierService {
-        $musicClassifierService = MusicClassifierService::create($container->get(Config::class));
+        $musicClassifierService = MusicClassifierService::create(
+            $container->get(Config::class),
+            $container->get(Logger::class),
+        );
 
         return $musicClassifierService;
+    },
+
+    TrackTagSelector::class => function (Container $container): TrackTagSelector {
+        $parameters = $container->get(Config::class)->get(TrackTagSelector::class);
+
+        return new TrackTagSelector($parameters);
     },
 
     TrackRepository::class => function (Container $container): TrackRepository {
