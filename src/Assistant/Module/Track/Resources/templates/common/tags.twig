@@ -8,6 +8,7 @@
                         style="--ast-tag-score: {{ tag.score }}"
                         {% if tag.description %}
                             data-bs-toggle="tooltip"
+                            data-bs-custom-class="ast-tooltip-md"
                             title="{{ tag.description }} [{{ tag.score|number_format(2) }}]"
                         {% endif %}
                     >{{ tag.name }}</span>

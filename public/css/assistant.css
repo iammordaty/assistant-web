@@ -796,6 +796,10 @@ table .ast-track-name span {
     color: var(--tblr-primary);
 }
 
+.ast-tooltip-md {
+    --tblr-tooltip-max-width: 250px;
+}
+
 .ast-tooltip-wide {
     --tblr-tooltip-max-width: 500px;
 }
