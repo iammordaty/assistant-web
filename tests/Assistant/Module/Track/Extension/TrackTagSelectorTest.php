@@ -53,7 +53,7 @@ final class TrackTagSelectorTest extends TestCase
         ));
 
         self::assertSame([ 'genre', 'mirex', 'mood' ], array_keys($tagGroups));
-        self::assertEquals([ new MusicClassifierTag('Cluster 1', 'mirex', 0.2813, $label) ], $tagGroups['mirex']);
+        self::assertEquals([ new MusicClassifierTag('MIREX #1', 'mirex', 0.2813, $label) ], $tagGroups['mirex']);
     }
 
     /** Każdy typ daje najwyżej tyle tagów, ile wynosi jego limit */
